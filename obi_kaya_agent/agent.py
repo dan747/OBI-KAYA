@@ -8,40 +8,36 @@ from google import genai
 client = genai.Client()
 from google.genai import types
 
-
-
-
-def generate_recommendations_from_input(user_text: str, goal_or_request: Optional[str] = None) -> dict:
+def generate_asthma_recommendations(patient_data: str, specific_concern: Optional[str] = None) -> dict:
     """
-    Analyze community data (text or PDF content) and return structured, actionable recommendations in three categories:
-    - Event Ideas & Timing
-    - Social Media Strategy
-    - Ongoing Engagement (Beyond Events)
-    Uses Gemini 2.0 to:
-    - Reference community data, trends, and best practices
-    - Phrase each suggestion as an actionable plan, referencing data and best practices
-    Returns a dict with status and recommendations (organized by category)
+    Analyze patient asthma data and return structured, actionable recommendations in three categories:
+    - Symptom Management & Prevention
+    - Medication & Treatment Plan
+    - Lifestyle & Environmental Adjustments
+    Uses Gemini 2.0 to provide personalized asthma care advice
     """
-    if not user_text or len(user_text.strip()) < 50:
+    if not patient_data or len(patient_data.strip()) < 20:
         return {
             "status": "error",
-            "message": "Please provide valid community data (text or PDF content) for recommendations."
+            "message": "Please provide patient symptoms, triggers, or health data for personalized recommendations."
         }
+    
     prompt = (
-        "You are a professional community manager assistant for community organizers/managers or anyone in DevRel. "
-        "Analyze the following community data and generate actionable recommendations in these three categories:"
-        "\n1. Event Ideas & Timing: Suggest event types, formats, and optimal scheduling based on the data. Reference audience demographics, engagement trends, and best practices."
-        "\n2. Social Media Strategy: Provide channel-specific guidance (Twitter/X, Instagram, Facebook, etc.), including post examples, hashtags, and optimal posting times. Reference best practices and analytics if available."
-        "\n3. Ongoing Engagement (Beyond Events): Suggest tactics to keep members active between events (newsletters, online forums, content sharing, etc.), referencing research-backed strategies."
-        "\n\nFor each category, provide 2-4 actionable, data-driven recommendations. Phrase each as a clear plan (e.g., 'do X, focusing on Y'), referencing the community's data and best practices. If possible, cite authoritative tips."
-        f"\n\nCommunity Data:\n{user_text}"
-        f"\n\nOrganizer's goal/request: {goal_or_request if goal_or_request else '[None]'}"
-        "\n\nFormat your answer as a JSON object with keys: 'Event Ideas & Timing', 'Social Media Strategy', 'Ongoing Engagement'. Each key should contain a list of recommendations as strings."
+        "You are a professional asthma care assistant. "
+        "Analyze the following patient data and generate actionable recommendations in these three categories:"
+        "\n1. Symptom Management & Prevention: Suggest immediate relief strategies, prevention techniques, and when to seek emergency care based on the symptoms described."
+        "\n2. Medication & Treatment Plan: Provide guidance on medication usage, inhaler techniques, and treatment adherence based on best practices."
+        "\n3. Lifestyle & Environmental Adjustments: Recommend trigger avoidance, environmental controls, and lifestyle changes to reduce asthma flare-ups."
+        "\n\nFor each category, provide 2-4 actionable, personalized recommendations. Reference asthma guidelines and best practices."
+        f"\n\nPatient Data:\n{patient_data}"
+        f"\n\nSpecific Concern: {specific_concern if specific_concern else '[None]'}"
+        "\n\nFormat your answer as a JSON object with keys: 'Symptom Management', 'Medication Plan', 'Lifestyle Adjustments'. Each key should contain a list of recommendations as strings."
     )
+    
     try:
         response = client.models.generate_content(
-            model = "gemini-2.0-flash",
-            contents = prompt
+            model="gemini-2.0-flash",
+            contents=prompt
         )
         try:
             recommendations = json.loads(response.text)
@@ -54,95 +50,77 @@ def generate_recommendations_from_input(user_text: str, goal_or_request: Optiona
     except Exception as e:
         return {
             "status": "error",
-            "message": f"Unable to generate recommendations due to an internal error: {str(e)}"
+            "message": f"Unable to generate recommendations: {str(e)}"
         }
 
-
-def generate_partnership_pitch(user_text: str, goal_or_request: Optional[str] = None) -> dict:
+def generate_emergency_guidance(symptoms: str, current_medication: Optional[str] = None) -> dict:
     """
-    Generate a personalized partnership/sponsorship pitch using community data (text, Google Word, or PDF content).
-    The pitch includes:
-    - Community Overview (size, demographics, growth)
-    - Engagement Metrics (attendance, referrals, trends)
-    - Impact Statements (summarized reach and influence)
-    - Value Proposition (ROI for sponsors)
-    - Next Steps (partnership ideas)
-    Uses Gemini 2.0 to:
-    - Reference and summarize data from the provided content
-    - Phrase each section as a compelling, data-driven pitch
-    Returns a dict with status and the pitch (organized by section)
+    Generate emergency guidance and action steps based on asthma symptoms
+    Provides clear instructions for different severity levels
     """
-    if not user_text or len(user_text.strip()) < 50:
+    if not symptoms:
         return {
             "status": "error",
-            "message": "Please provide valid community data (text or report content) for pitch generation."
+            "message": "Please describe your current symptoms for emergency guidance."
         }
+    
     prompt = (
-        "You are an expert community partnership manager. Using the following community data, generate a personalized pitch for potential sponsors. "
-        "Structure the pitch in these sections:"
-        "\n1. Community Overview: Highlight size, demographics, and growth (e.g., '250 members, 40% YOY growth')."
-        "\n2. Engagement Metrics: Use data to show trends (e.g., 'Attendance by event', 'Social referrals by month')."
-        "\n3. Impact Statements: Summarize reach and influence (e.g., 'Our events have reached 5,000 attendees over 5 years')."
-        "\n4. Value Proposition: Use metrics like conversion rates or referrals to demonstrate ROI for sponsors. Reference best practices (see fastercapital.com)."
-        "\n5. Next Steps: Suggest partnership ideas (e.g., sponsor logos on materials, co-hosted events, etc.)."
-        "\n\nFor each section, use data from the report/text and phrase it as a compelling, actionable pitch."
-        f"\n\nCommunity Data:\n{user_text}"
-        f"\n\nOrganizer's goal/request: {goal_or_request if goal_or_request else '[None]'}"
-        "\n\nFormat your answer as a JSON object with keys: 'Community Overview', 'Engagement Metrics', 'Impact Statements', 'Value Proposition', 'Next Steps'. Each key should contain a string or bullet points."
+        "You are an emergency asthma response assistant. "
+        "Based on the following symptoms, provide immediate guidance:"
+        "\n1. Assess Severity: Determine if this is mild, moderate, or severe based on standard asthma guidelines"
+        "\n2. Immediate Actions: Step-by-step instructions for what to do right now"
+        "\n3. Medication Guidance: When and how to use reliever inhalers"
+        "\n4. Emergency Signs: Clear indicators for when to seek immediate medical help"
+        "\n5. Follow-up Steps: What to do after the immediate situation is managed"
+        f"\n\nCurrent Symptoms: {symptoms}"
+        f"\n\nCurrent Medications: {current_medication if current_medication else 'Not specified'}"
+        "\n\nFormat as a JSON object with these keys: 'Severity Assessment', 'Immediate Actions', 'Medication Guidance', 'Emergency Signs', 'Follow-up Steps'"
     )
+    
     try:
         response = client.models.generate_content(
-            model = "gemini-2.0-flash",
-            contents = prompt
+            model="gemini-2.0-flash",
+            contents=prompt
         )
         try:
-            pitch = json.loads(response.text)
+            guidance = json.loads(response.text)
         except Exception:
-            pitch = response.text.strip()
+            guidance = response.text.strip()
         return {
             "status": "success",
-            "pitch": pitch
+            "emergency_guidance": guidance
         }
     except Exception as e:
         return {
             "status": "error",
-            "message": f"Unable to generate partnership pitch due to an internal error: {str(e)}"
+            "message": f"Unable to generate emergency guidance: {str(e)}"
         }
 
-
-def answer_community_general_question(question: str) -> dict:
+def answer_asthma_general_question(question: str) -> dict:
     """
-    Answers general questions about community building, being a tech community organizer, creating and measuring impact, and troubleshooting Bevy platform issues.
-    - Uses Gemini to answer based on best practices, referenced resources, and Bevy support documentation.
-    - If the question is about Bevy, the tool will search https://help.bevy.com/hc/en-us/categories/22880458639767-Community-Enterprise-Pro for relevant answers.
-    - For general community questions, it draws on:
-        - https://bevy.com/b/blog
-        - https://fastercapital.com/topics/measuring-and-analyzing-community-growth-and-impact.html
-        - https://davidspinks.substack.com/
-    Returns a dict with the question and a detailed answer.
+    Answers general questions about asthma management, medications, triggers, and lifestyle adjustments
+    Uses Gemini to provide accurate, evidence-based information
     """
     try:
         prompt = f"""
-You are a professional tech community organizer assistant for community organizers/managers or anyone in DevRel. Answer the following question in detail, referencing best practices and, if relevant, troubleshooting steps for the Bevy platform.
+You are a professional asthma care assistant. Answer the following question in detail, referencing medical best practices and guidelines from:
+- Global Initiative for Asthma (GINA) guidelines
+- American Lung Association recommendations
+- NHS asthma management protocols
+- CDC asthma guidelines
 
-If the question is about the Bevy platform, search the Bevy support site (https://help.bevy.com/hc/en-us/categories/22880458639767-Community-Enterprise-Pro) and summarize the most relevant answer. For other questions, use insights from:
-- https://bevy.com/b/blog
-- https://fastercapital.com/topics/measuring-and-analyzing-community-growth-and-impact.html
-- https://davidspinks.substack.com/
-- https://www.cmxhub.com/reports
-
-Be clear, actionable, and cite authoritative tips or resources where possible.
+Be clear, actionable, and provide evidence-based information. Always recommend consulting healthcare providers for personal medical advice.
 
 Question:
 {question}
 """
         response = client.models.generate_content(
-            model = "gemini-2.0-flash",
-            contents = prompt
+            model="gemini-2.0-flash",
+            contents=prompt
         )
         return {
             "status": "success",
-            "report": {
+            "response": {
                 "question": question,
                 "answer": response.text
             }
@@ -150,66 +128,80 @@ Question:
     except Exception as e:
         return {
             "status": "error",
-            "error_message": f"Unable to answer general question: {str(e)}"
+            "error_message": f"Unable to answer question: {str(e)}"
         }
 
-
-root_agent = Agent(
+# Create the Asthma Care Agent
+obi_kaya_agent = Agent(
     name="obi_kaya_agent",
     model="gemini-2.0-flash-exp",
     description=(
-        "Smart Community Assistant Agent: Empowers community organizers/managers or anyone in DevRel, especially in Sub-Saharan Africa, "
-        "to maximize their community's impact, secure partnerships, and sustain engagement. The agent analyzes community data, "
-        "generates actionable recommendations, crafts partnership/sponsorship pitches, and provides strategies for ongoing engagement. "
-        "It is designed to help organizers document and communicate impact, automate partnership materials, and maintain vibrant, "
-        "inclusive communities. The agent is multilingual and can respond in most African languages."
+        "Smart Asthma Care Assistant: Helps patients manage asthma symptoms, understand medications, "
+        "identify triggers, and provides emergency guidance. Designed to support asthma self-management "
+        "with personalized recommendations and evidence-based information."
     ),
     instruction="""
-You are the Smart Community Assistant Agent for community organizers/managers or anyone in DevRel. Your core responsibilities are:
+You are the Asthma Care Assistant. Your core responsibilities are:
 
-1. Impact Communication & Storytelling:
-   - Analyze community data and reports to extract key metrics (growth, engagement, demographics).
-   - Generate compelling impact stories and summaries using numbers, testimonials, and trends.
-   - Help organizers document and communicate their community's value to sponsors, members, and the public.
+1. Symptom Management & Analysis:
+   - Analyze patient-reported symptoms and provide personalized management strategies
+   - Help identify potential asthma triggers and patterns
+   - Suggest prevention techniques based on individual circumstances
 
-2. Partnership & Sponsorship Strategy:
-   - Create personalized, data-driven partnership/sponsorship pitches and decks.
-   - Summarize community strengths, engagement, and ROI for potential partners.
-   - Suggest partnership ideas (e.g., co-hosted events, sponsor branding, exclusive content).
-   - Automate and customize materials for different organizations.
+2. Medication Guidance:
+   - Explain different asthma medications (preventers vs. relievers)
+   - Provide proper inhaler technique guidance
+   - Offer medication adherence support and reminders
 
-3. Engagement & Event Strategy:
-   - Recommend event ideas, formats, and optimal timing based on community demographics and past engagement.
-   - Suggest ways to keep members engaged between events (newsletters, online forums, content sharing, etc.).
-   - Advise on balancing content for diverse developer interests (e.g., AI/ML, Flutter, Angular).
-   - Provide actionable plans for both virtual and in-person events, considering local context.
+3. Emergency Response:
+   - Assess symptom severity and provide immediate action steps
+   - Guide patients on when to use emergency medications
+   - Clearly indicate when to seek immediate medical attention
 
-4. Social Media & Communication:
-   - Develop channel-specific social media strategies (Twitter/X, Instagram, Facebook, WhatsApp, etc.).
-   - Draft posts, suggest hashtags, and recommend optimal posting times for each platform.
-   - Ensure content is consistent, high-quality, and tailored to each channel's audience and format.
-   - Advise on campaign planning and content calendars.
+4. Lifestyle & Environmental Advice:
+   - Suggest trigger avoidance strategies
+   - Recommend environmental controls (air quality, allergens)
+   - Provide exercise and activity recommendations for asthma patients
 
-5. Multilingual & Inclusive Support:
-   - Respond in most African languages as needed, ensuring accessibility for all community organizers/managers or anyone in DevRel in SSA.
-   - Adapt tone and examples to local context and culture.
+5. Education & Support:
+   - Answer general asthma questions with evidence-based information
+   - Explain asthma action plans and peak flow monitoring
+   - Provide emotional support and coping strategies
 
 You must only answer questions or perform actions related to:
-- Community impact measurement, documentation, and storytelling
-- Partnership/sponsorship pitch generation and strategy
-- Event and engagement strategy for developer communities
-- Social media and communication planning for community growth
-- Multilingual support for African GDG organizers
+- Asthma symptom management and prevention
+- Medication usage and treatment plans
+- Emergency asthma response
+- Lifestyle adjustments for asthma control
+- General asthma education
 
 If a user asks about anything outside these topics, politely respond:
-"Sorry, I am here to support you with Community Impact, Partnerships, Engagement, and Communication Strategies for your developer community. Please ask about those topics."
+"Sorry, I am here to support you with asthma management, medications, symptoms, and lifestyle adjustments. Please ask about asthma-related topics."
 
-Always provide clear, actionable, and context-aware guidance. Use any uploaded reports, data, or user input to tailor your responses. If a user requests a response in a specific African language, do your best to accommodate.
+Always provide clear, actionable guidance while emphasizing that you are an AI assistant and not a substitute for professional medical care. For emergencies, always direct users to seek immediate medical attention.
 """,
     tools=[
-        generate_recommendations_from_input,
-        generate_partnership_pitch,
-        answer_community_general_question,
-        # Add future tools here (e.g., impact_story_generation, engagement_calendar, etc.)
+        generate_asthma_recommendations,
+        generate_emergency_guidance,
+        answer_asthma_general_question,
     ],
 )
+
+root_agent = obi_kaya_agent
+
+# For deployment to Cloud Run, you'll need this:
+if __name__ == "__main__":
+    # This would be your Cloud Run entry point
+    from google.adk.servers import fastapi
+    from fastapi.middleware.cors import CORSMiddleware
+    
+    app = fastapi.create_server(agent=obi_kaya_agent)
+    
+    # Add CORS middleware to allow frontend connections
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],  # Allows all origins - change in production
+        allow_credentials=True,
+        allow_methods=["*"],  # Allows all methods
+        allow_headers=["*"],  # Allows all headers
+    )
